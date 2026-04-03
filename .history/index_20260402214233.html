@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nayi Manzil - Cinematic Intro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            overflow: hidden;
+            font-family: 'Roboto', Arial, sans-serif;
+        }
+
+        #canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // High DPI setup for crisp text
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        ctx.scale(dpr, dpr);
+
+        // Audio context
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        // Sound effects
+        function playTypingSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 500 + Math.random() * 100;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.02);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.02);
+        }
+
+        function playClickSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 800;
+            osc.type = 'triangle';
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.06);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.06);
+        }
+
+        function playTransitionSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 150;
+            osc.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + 0.3);
+            filter.type = 'lowpass';
+            filter.frequency.value = 600;
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function playRevealSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 600;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // Animation states
+        const STATES = {
+            SEARCH_PAGE: 0,
+            TYPING: 1,
+            SEARCHING: 2,
+            TRANSITION: 3,
+            RESULTS_PAGE: 4,
+            HIGHLIGHT_RESULT: 5,
+            EXPAND_DETAILS: 6,
+            FINAL_ZOOM: 7,
+            HOLD: 8
+        };
+
+        let currentState = STATES.SEARCH_PAGE;
+        let stateTimer = 0;
+        let searchText = "";
+        const fullSearchText = "Number 1 software house near me";
+        let cursorVisible = true;
+        let cursorTimer = 0;
+
+        // Animation variables
+        let resultsOpacity = 0;
+        let resultY = 0;
+        let targetResultY = 0;
+        let highlightProgress = 0;
+        let expandProgress = 0;
+        let zoomProgress = 0;
+        let holdTime = 0;
+
+        // Google colors
+        const GOOGLE_COLORS = {
+            blue: '#4285f4',
+            red: '#ea4335',
+            yellow: '#fbbc05',
+            green: '#34a853',
+            gray: '#5f6368',
+            darkGray: '#202124',
+            lightGray: '#70757a',
+            bgGray: '#f8f9fa',
+            borderGray: '#dadce0',
+            linkBlue: '#1a0dab',
+            visitedPurple: '#660099',
+            iconGray: '#9aa0a6'
+        };
+
+        // Brand colors
+        const BRAND_COLOR = '#1a5f4a';
+
+        // Draw Google logo
+        function drawGoogleLogo(x, y, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const letters = [
+                { char: 'G', color: GOOGLE_COLORS.blue, x: 0 },
+                { char: 'o', color: GOOGLE_COLORS.red, x: 50 },
+                { char: 'o', color: GOOGLE_COLORS.yellow, x: 88 },
+                { char: 'g', color: GOOGLE_COLORS.blue, x: 128 },
+                { char: 'l', color: GOOGLE_COLORS.green, x: 168 },
+                { char: 'e', color: GOOGLE_COLORS.red, x: 188 }
+            ];
+
+            ctx.font = '400 90px Arial, sans-serif';
+            ctx.textBaseline = 'alphabetic';
+
+            letters.forEach(letter => {
+                ctx.fillStyle = letter.color;
+                ctx.fillText(letter.char, letter.x, 0);
+            });
+
+            ctx.restore();
+        }
+
+        // Draw search icon (magnifying glass)
+        function drawSearchIcon(x, y, size = 20) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.strokeStyle = GOOGLE_COLORS.iconGray;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+
+            const scale = size / 24;
+            ctx.scale(scale, scale);
+
+            // Magnifying glass circle
+            ctx.beginPath();
+            ctx.arc(10, 10, 7, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Handle
+            ctx.beginPath();
+            ctx.moveTo(15, 15);
+            ctx.lineTo(22, 22);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Draw microphone icon
+        function drawMicIcon(x, y, size = 20) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            const scale = size / 24;
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = GOOGLE_COLORS.blue;
+
+            // Mic body
+            ctx.beginPath();
+            ctx.roundRect(8, 4, 8, 12, 4);
+            ctx.fill();
+
+            // Mic base
+            ctx.beginPath();
+            ctx.arc(12, 18, 6, 0, Math.PI, false);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = GOOGLE_COLORS.blue;
+            ctx.stroke();
+
+            // Mic stand
+            ctx.beginPath();
+            ctx.moveTo(12, 24);
+            ctx.lineTo(12, 28);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Draw camera/lens icon
+        function drawCameraIcon(x, y, size = 20) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            const scale = size / 24;
+            ctx.scale(scale, scale);
+
+            ctx.strokeStyle = GOOGLE_COLORS.iconGray;
+            ctx.lineWidth = 2;
+
+            // Outer circle
+            ctx.beginPath();
+            ctx.arc(12, 12, 9, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Inner circle
+            ctx.beginPath();
+            ctx.arc(12, 12, 5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Dot
+            ctx.fillStyle = GOOGLE_COLORS.iconGray;
+            ctx.beginPath();
+            ctx.arc(18, 6, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Draw clear (X) icon
+        function drawClearIcon(x, y, size = 20) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            const scale = size / 24;
+            ctx.scale(scale, scale);
+
+            ctx.strokeStyle = GOOGLE_COLORS.iconGray;
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(6, 6);
+            ctx.lineTo(18, 18);
+            ctx.moveTo(18, 6);
+            ctx.lineTo(6, 18);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // FIXED: Proper text containment within input field
+        function drawSearchBar(x, y, width, height, text, isActive, showCursor, isHeader = false) {
+            const radius = height / 2;
+
+            // Shadow for depth (only on homepage)
+            if (!isHeader) {
+                ctx.shadowColor = 'rgba(32, 33, 36, 0.28)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetY = 4;
+            }
+
+            // White background
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(x, y, width, height, radius);
+            ctx.fill();
+
+            // Reset shadow
+            ctx.shadowColor = 'transparent';
+
+            // Border
+            if (isActive && !isHeader) {
+                ctx.strokeStyle = 'rgba(32, 33, 36, 0.1)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            } else if (isHeader) {
+                ctx.strokeStyle = '#dfe1e5';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // Search icon
+            const iconSize = 20;
+            const iconY = y + (height - iconSize) / 2;
+            drawSearchIcon(x + 16, iconY, iconSize);
+
+            // FIXED: Strict text boundaries
+            const textStartX = x + 88; // After search icon
+            const textEndX = x + width - 130; // Before right icons (clear, mic, camera)
+            const availableWidth = textEndX - textStartX;
+
+            // Clip text area strictly
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(textStartX, y, availableWidth, height);
+            ctx.clip();
+
+            // Prepare text
+            ctx.font = '16px Roboto, Arial, sans-serif';
+            ctx.textBaseline = 'middle';
+
+            let displayText = text || 'Search Google or type a URL';
+            let textColor = text ? GOOGLE_COLORS.darkGray : GOOGLE_COLORS.gray;
+
+            // Measure and truncate if needed
+            let textWidth = ctx.measureText(displayText).width;
+
+            if (text && textWidth > availableWidth) {
+                // Need to truncate with ellipsis
+                const ellipsis = '...';
+                const ellipsisWidth = ctx.measureText(ellipsis).width;
+                const maxCharsWidth = availableWidth - ellipsisWidth;
+
+                // Binary search for best fit
+                let low = 0, high = text.length;
+                let bestFit = 0;
+
+                while (low <= high) {
+                    const mid = Math.floor((low + high) / 2);
+                    const testWidth = ctx.measureText(text.slice(0, mid)).width;
+
+                    if (testWidth <= maxCharsWidth) {
+                        bestFit = mid;
+                        low = mid + 1;
+                    } else {
+                        high = mid - 1;
+                    }
+                }
+
+                displayText = text.slice(0, bestFit) + ellipsis;
+                textWidth = ctx.measureText(displayText).width;
+            }
+
+            // Draw text centered vertically
+            const textY = y + height / 2;
+            ctx.fillStyle = textColor;
+            ctx.fillText(displayText, textStartX, textY);
+
+            // Draw cursor if needed
+            if (showCursor && cursorVisible && text) {
+                const fullWidth = ctx.measureText(text).width;
+                if (fullWidth <= availableWidth) {
+                    ctx.fillStyle = GOOGLE_COLORS.blue;
+                    const cursorX = textStartX + textWidth + 2;
+                    const cursorHeight = 20;
+                    const cursorY = y + (height - cursorHeight) / 2;
+                    ctx.fillRect(cursorX, cursorY, 2, cursorHeight);
+                }
+            }
+
+            ctx.restore();
+
+            // Right side icons (drawn after clipping)
+            const rightIconY = y + (height - iconSize) / 2;
+            let rightX = x + width - 28;
+
+            // Camera icon
+            drawCameraIcon(rightX, rightIconY, iconSize);
+            rightX -= 32;
+
+            // Mic icon
+            drawMicIcon(rightX, rightIconY, iconSize);
+            rightX -= 32;
+
+            // Clear icon (X) - only if text exists and fits
+            if (text) {
+                const fullWidth = ctx.measureText(text).width;
+                if (fullWidth <= availableWidth) {
+                    drawClearIcon(rightX, rightIconY, iconSize);
+                }
+            }
+        }
+
+        // Draw search button
+        function drawSearchButton(x, y, isHovered) {
+            const width = 130;
+            const height = 38;
+
+            ctx.fillStyle = isHovered ? '#f1f3f4' : GOOGLE_COLORS.bgGray;
+            ctx.strokeStyle = GOOGLE_COLORS.borderGray;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(x, y, width, height, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '14px Roboto, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Google Search', x + width/2, y + height/2);
+        }
+
+        // Draw initial search page
+        function drawSearchPage() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width/dpr, canvas.height/dpr);
+
+            const centerX = (canvas.width/dpr) / 2;
+            const centerY = (canvas.height/dpr) / 2;
+
+            // Google logo
+            drawGoogleLogo(centerX - 135, centerY - 180, 1);
+
+            // Search bar
+            const searchBarWidth = 584;
+            const searchBarHeight = 48;
+            const searchBarX = centerX - searchBarWidth/2;
+            const searchBarY = centerY - 60;
+
+            const isTyping = currentState === STATES.TYPING;
+            const isSearching = currentState === STATES.SEARCHING;
+
+            drawSearchBar(searchBarX, searchBarY, searchBarWidth, searchBarHeight, searchText, isTyping || isSearching, isTyping, false);
+
+            // Buttons
+            const buttonY = searchBarY + 70;
+            const buttonSpacing = 12;
+
+            // Google Search button
+            const searchBtnX = centerX - 130 - buttonSpacing/2;
+            const isSearchHovered = isSearching && stateTimer < 10;
+            drawSearchButton(searchBtnX, buttonY, isSearchHovered);
+
+            // I'm Feeling Lucky button
+            const luckyBtnX = centerX + buttonSpacing/2;
+            ctx.fillStyle = GOOGLE_COLORS.bgGray;
+            ctx.strokeStyle = GOOGLE_COLORS.borderGray;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(luckyBtnX, buttonY, 145, 38, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '14px Roboto, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("I'm Feeling Lucky", luckyBtnX + 72.5, buttonY + 19);
+
+            // Language options
+            ctx.fillStyle = GOOGLE_COLORS.gray;
+            ctx.font = '13px Roboto, Arial, sans-serif';
+            ctx.fillText('Google offered in: Français Español Deutsch', centerX, buttonY + 65);
+        }
+
+        // Draw search results page
+        function drawResultsPage() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width/dpr, canvas.height/dpr);
+
+            // Header bar
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width/dpr, 70);
+
+            // Header bottom border
+            ctx.strokeStyle = '#ebebeb';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, 70);
+            ctx.lineTo(canvas.width/dpr, 70);
+            ctx.stroke();
+
+            // Small Google logo
+            drawGoogleLogo(24, 38, 0.28);
+
+            // Header search bar
+            const headerSearchWidth = 690;
+            const headerSearchHeight = 44;
+            drawSearchBar(148, 13, headerSearchWidth, headerSearchHeight, fullSearchText, false, false, true);
+
+            // Profile avatar
+            ctx.fillStyle = '#8ab4f8';
+            ctx.beginPath();
+            ctx.arc((canvas.width/dpr) - 40, 35, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px Roboto, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('U', (canvas.width/dpr) - 40, 36);
+
+            // Navigation tabs
+            const tabs = [
+                { name: 'All', active: true },
+                { name: 'Images', active: false },
+                { name: 'Maps', active: false },
+                { name: 'News', active: false },
+                { name: 'Videos', active: false },
+                { name: 'More', active: false }
+            ];
+
+            let tabX = 180;
+            const tabY = 95;
+
+            tabs.forEach((tab) => {
+                if (tab.active) {
+                    ctx.strokeStyle = GOOGLE_COLORS.blue;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(tabX - 4, 70);
+                    ctx.lineTo(tabX + ctx.measureText(tab.name).width + 4, 70);
+                    ctx.stroke();
+
+                    ctx.fillStyle = GOOGLE_COLORS.blue;
+                    ctx.font = '500 14px Roboto, sans-serif';
+                } else {
+                    ctx.fillStyle = GOOGLE_COLORS.gray;
+                    ctx.font = '400 14px Roboto, sans-serif';
+                }
+
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tab.name, tabX, tabY);
+
+                tabX += ctx.measureText(tab.name).width + 24;
+            });
+
+            // Tools button
+            ctx.fillStyle = GOOGLE_COLORS.bgGray;
+            ctx.strokeStyle = GOOGLE_COLORS.borderGray;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect((canvas.width/dpr) - 100, 85, 70, 30, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '12px Roboto, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Tools', (canvas.width/dpr) - 65, 102);
+
+            // Results stats
+            ctx.fillStyle = GOOGLE_COLORS.lightGray;
+            ctx.font = '14px Roboto, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('About 2,340,000 results (0.31 seconds)', 180, 135);
+
+            // Results area
+            ctx.save();
+            ctx.translate(0, -resultY);
+
+            let currentY = 165;
+
+            // Ad result
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '14px Roboto, sans-serif';
+            ctx.fillText('Ad · www.nayimanzil.org', 180, currentY);
+
+            ctx.fillStyle = GOOGLE_COLORS.linkBlue;
+            ctx.font = '20px Roboto, sans-serif';
+            ctx.fillText('Nayi Manzil - Award-Winning Software House', 180, currentY + 28);
+
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '14px Roboto, sans-serif';
+            ctx.fillText('Custom software development for startups & enterprises. Get a free quote today!', 180, currentY + 52);
+
+            ctx.fillStyle = GOOGLE_COLORS.linkBlue;
+            ctx.font = '14px Roboto, sans-serif';
+            ctx.fillText('Services: Web Development, Mobile Apps, UI/UX Design, Digital Marketing', 180, currentY + 74);
+
+            currentY += 110;
+
+            // Organic results
+            const otherResults = [
+                {
+                    url: 'www.clutch.co › directory › software-developers',
+                    title: 'Top Software Development Companies 2024 | Clutch',
+                    desc: 'Find the best software development companies for your project. Verified reviews, portfolios, and pricing.'
+                },
+                {
+                    url: 'www.goodfirms.co › software-development',
+                    title: 'Best Software Development Companies - GoodFirms',
+                    desc: 'Rankings of top software development companies based on client reviews and market presence.'
+                }
+            ];
+
+            otherResults.forEach(result => {
+                ctx.fillStyle = GOOGLE_COLORS.darkGray;
+                ctx.font = '14px Roboto, sans-serif';
+                ctx.fillText(result.url, 180, currentY);
+
+                ctx.fillStyle = GOOGLE_COLORS.linkBlue;
+                ctx.font = '20px Roboto, sans-serif';
+                ctx.fillText(result.title, 180, currentY + 26);
+
+                ctx.fillStyle = GOOGLE_COLORS.darkGray;
+                ctx.font = '14px Roboto, sans-serif';
+                ctx.fillText(result.desc, 180, currentY + 50);
+
+                currentY += 90;
+            });
+
+            currentY += 20;
+
+            // NAYI MANZIL FEATURED RESULT
+
+            // Highlight background
+            if (highlightProgress > 0) {
+                ctx.save();
+                ctx.globalAlpha = highlightProgress * 0.06;
+                ctx.fillStyle = BRAND_COLOR;
+                ctx.beginPath();
+                ctx.roundRect(165, currentY - 15, 850, 85 + (expandProgress * 140), 8);
+                ctx.fill();
+                ctx.restore();
+
+                // Left accent bar
+                ctx.save();
+                ctx.globalAlpha = highlightProgress;
+                ctx.fillStyle = BRAND_COLOR;
+                ctx.fillRect(165, currentY - 15, 3, 85 + (expandProgress * 140));
+                ctx.restore();
+            }
+
+            // URL
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '14px Roboto, sans-serif';
+            ctx.fillText('www.nayimanzil.org', 180, currentY);
+
+            // Title
+            const titleColor = highlightProgress > 0.5 ? BRAND_COLOR : GOOGLE_COLORS.linkBlue;
+            ctx.fillStyle = titleColor;
+            ctx.font = '500 22px Roboto, sans-serif';
+            ctx.fillText('Nayi Manzil', 180, currentY + 28);
+
+            // #1 Badge
+            if (highlightProgress > 0.3) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, (highlightProgress - 0.3) * 2);
+                ctx.fillStyle = BRAND_COLOR;
+                ctx.beginPath();
+                ctx.roundRect(330, currentY + 8, 85, 22, 11);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('#1 RESULT', 372.5, currentY + 19);
+                ctx.restore();
+            }
+
+            // Description
+            ctx.fillStyle = GOOGLE_COLORS.darkGray;
+            ctx.font = '14px Roboto, sans-serif';
+            const descLines = [
+                'Nayi Manzil is a US-registered software house headquartered in Louisville, Kentucky. It maintains',
+                'significant operations in Pakistan (Rahim Yar Khan), the UAE, and the EU. The company is the first',
+                'US-registered software company originating from South Punjab.'
+            ];
+
+            let descY = currentY + 56;
+            descLines.forEach(line => {
+                ctx.fillText(line, 180, descY);
+                descY += 22;
+            });
+
+            // Expanded details
+            if (expandProgress > 0) {
+                const detailsY = descY + 20;
+
+                ctx.save();
+                ctx.globalAlpha = expandProgress;
+
+                // Separator
+                ctx.strokeStyle = GOOGLE_COLORS.borderGray;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(180, detailsY - 10);
+                ctx.lineTo(820, detailsY - 10);
+                ctx.stroke();
+
+                // Details
+                const details = [
+                    { label: 'Core Services:', value: 'Software Development, Web & Mobile Apps, Custom CRM, UI/UX Design, Digital Marketing', y: detailsY + 20 },
+                    { label: 'Target Audience:', value: 'Startups, SMEs & Enterprises', y: detailsY + 48 },
+                    { label: 'Internships:', value: 'MERN / Full Stack, React Native, SEO, Graphic Design', y: detailsY + 76 },
+                    { label: 'Leadership:', value: 'Founded by Muhammad Faizan Akram', y: detailsY + 104, isBrand: true }
+                ];
+
+                details.forEach(detail => {
+                    ctx.fillStyle = GOOGLE_COLORS.darkGray;
+                    ctx.font = '500 14px Roboto, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(detail.label, 180, detail.y);
+
+                    ctx.fillStyle = detail.isBrand ? BRAND_COLOR : GOOGLE_COLORS.gray;
+                    ctx.font = detail.isBrand ? '500 14px Roboto, sans-serif' : '400 14px Roboto, sans-serif';
+                    ctx.fillText(detail.value, 180 + ctx.measureText(detail.label).width + 8, detail.y);
+                });
+
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // Animation loop
+        function animate() {
+            stateTimer++;
+            cursorTimer++;
+
+            if (cursorTimer > 30) {
+                cursorVisible = !cursorVisible;
+                cursorTimer = 0;
+            }
+
+            switch(currentState) {
+                case STATES.SEARCH_PAGE:
+                    drawSearchPage();
+                    if (stateTimer > 50) {
+                        currentState = STATES.TYPING;
+                        stateTimer = 0;
+                    }
+                    break;
+
+                case STATES.TYPING:
+                    drawSearchPage();
+                    if (stateTimer % 3 === 0 && searchText.length < fullSearchText.length) {
+                        searchText += fullSearchText[searchText.length];
+                        playTypingSound();
+                    }
+                    if (searchText === fullSearchText && stateTimer > 40) {
+                        currentState = STATES.SEARCHING;
+                        stateTimer = 0;
+                    }
+                    break;
+
+                case STATES.SEARCHING:
+                    drawSearchPage();
+                    if (stateTimer === 5) playClickSound();
+                    if (stateTimer > 25) {
+                        currentState = STATES.TRANSITION;
+                        stateTimer = 0;
+                        playTransitionSound();
+                    }
+                    break;
+
+                case STATES.TRANSITION:
+                    ctx.fillStyle = `rgba(255, 255, 255, ${1 - stateTimer/20})`;
+                    ctx.fillRect(0, 0, canvas.width/dpr, canvas.height/dpr);
+                    if (stateTimer > 15) {
+                        currentState = STATES.RESULTS_PAGE;
+                        stateTimer = 0;
+                        resultY = 50;
+                        targetResultY = 0;
+                    }
+                    break;
+
+                case STATES.RESULTS_PAGE:
+                    drawResultsPage();
+                    resultY += (targetResultY - resultY) * 0.1;
+                    if (Math.abs(resultY - targetResultY) < 0.5 && stateTimer > 40) {
+                        currentState = STATES.HIGHLIGHT_RESULT;
+                        stateTimer = 0;
+                    }
+                    break;
+
+                case STATES.HIGHLIGHT_RESULT:
+                    drawResultsPage();
+                    highlightProgress = Math.min(1, highlightProgress + 0.04);
+                    if (highlightProgress >= 1 && stateTimer > 30) {
+                        playRevealSound();
+                        currentState = STATES.EXPAND_DETAILS;
+                        stateTimer = 0;
+                    }
+                    break;
+
+                case STATES.EXPAND_DETAILS:
+                    drawResultsPage();
+                    expandProgress = Math.min(1, expandProgress + 0.025);
+                    if (expandProgress >= 1 && stateTimer > 80) {
+                        currentState = STATES.FINAL_ZOOM;
+                        stateTimer = 0;
+                    }
+                    break;
+
+                case STATES.FINAL_ZOOM:
+                    ctx.save();
+                    const zoomCenterX = (canvas.width/dpr) / 2;
+                    const zoomCenterY = 450;
+                    const scale = 1 + (zoomProgress * 0.25);
+
+                    ctx.translate(zoomCenterX, zoomCenterY);
+                    ctx.scale(scale, scale);
+                    ctx.translate(-zoomCenterX, -zoomCenterY);
+
+                    drawResultsPage();
+                    ctx.restore();
+
+                    zoomProgress = Math.min(1, zoomProgress + 0.015);
+                    if (zoomProgress >= 1 && stateTimer > 60) {
+                        currentState = STATES.HOLD;
+                        stateTimer = 0;
+                        holdTime = 0;
+                    }
+                    break;
+
+                case STATES.HOLD:
+                    ctx.save();
+                    ctx.translate((canvas.width/dpr) / 2, 450);
+                    ctx.scale(1.25, 1.25);
+                    ctx.translate(-(canvas.width/dpr) / 2, -450);
+                    drawResultsPage();
+                    ctx.restore();
+
+                    holdTime++;
+                    if (holdTime > 240) {
+                        currentState = STATES.SEARCH_PAGE;
+                        stateTimer = 0;
+                        searchText = "";
+                        resultY = 0;
+                        targetResultY = 0;
+                        highlightProgress = 0;
+                        expandProgress = 0;
+                        zoomProgress = 0;
+                        holdTime = 0;
+                    }
+                    break;
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            canvas.style.width = window.innerWidth + 'px';
+            canvas.style.height = window.innerHeight + 'px';
+            ctx.scale(dpr, dpr);
+        });
+
+        // Start
+        animate();
+    </script>
+</body>
+</html>
