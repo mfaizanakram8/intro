@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nayi Manzil - Cinematic Intro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Search Bar Styling - EXACT GOOGLE STYLE */
+        .search-wrapper {
+            width: 584px;
+            max-width: 90vw;
+            position: relative;
+        }
+
+        .search-bar-container {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #dfe1e5;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px 0 14px;
+            background: #fff;
+            box-shadow: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-bar-container:hover,
+        .search-bar-container:focus-within {
+            box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+            border-color: rgba(223, 225, 229, 0);
+        }
+
+        .search-icon-left {
+            color: #9aa0a6;
+            font-size: 20px;
+            margin-right: 13px;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-family: 'Roboto', sans-serif;
+            color: #212121;
+            background: transparent;
+            padding: 0;
+        }
+
+        .search-icons-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-left: 8px;
+        }
+
+        .mic-icon {
+            color: #4285F4;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .lens-icon {
+            color: #4285F4;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Scene Transitions */
+        .scene {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease-in-out;
+            background: white;
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Search Results Styling */
+        .results-header {
+            border-bottom: 1px solid #ebebeb;
+            padding: 8px 0 12px 0;
+        }
+
+        .result-item {
+            max-width: 652px;
+            margin-bottom: 30px;
+            padding: 0 8px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* URL Line with Favicon */
+        .result-url-line {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            padding-top: 1px;
+        }
+
+        .result-favicon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f0f0f0;
+        }
+
+        .result-url-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+
+        .result-url-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: #202124;
+        }
+
+        .ad-badge {
+            border: 1px solid #dadce0;
+            border-radius: 3px;
+            padding: 0 3px;
+            font-size: 11px;
+            color: #006621;
+            font-weight: bold;
+        }
+
+        .result-title {
+            color: #1a0dab;
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 1.3;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .result-title:hover {
+            text-decoration: underline;
+        }
+
+        .result-desc {
+            color: #4d5156;
+            font-size: 14px;
+            line-height: 1.58;
+            max-width: 48em;
+        }
+
+        /* Hero Result Styling */
+        .hero-result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border: 1px solid #dadce0;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            background: #188038;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 12px;
+            vertical-align: middle;
+        }
+
+        /* Info Cards */
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .info-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #dadce0;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.4s ease;
+        }
+
+        .info-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .info-icon {
+            font-size: 20px;
+            color: #4285F4;
+        }
+
+        .info-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #202124;
+        }
+
+        .info-content {
+            font-size: 13px;
+            color: #5f6368;
+            line-height: 1.4;
+            padding-left: 28px;
+        }
+
+        /* Final Zoom Effect */
+        .final-focus {
+            transition: transform 3s ease-in-out;
+        }
+
+        .final-focus.zoomed {
+            transform: scale(1.02);
+        }
+
+        /* Navigation tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 1px solid #ebebeb;
+            padding: 0 8px;
+        }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 8px;
+            font-size: 14px;
+            color: #5f6368;
+            text-decoration: none;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .nav-tab.active {
+            color: #1a73e8;
+            border-bottom-color: #1a73e8;
+            font-weight: 500;
+        }
+
+        .results-count {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #70757a;
+        }
+
+        .site-links {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            padding-left: 40px;
+        }
+
+        .site-link {
+            color: #1a0dab;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .site-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- SCENE 1: Google Search Page -->
+    <div class="scene active" id="scene1">
+        <div class="min-h-screen flex flex-col items-center justify-center px-4">
+            <!-- Google Logo -->
+            <div class="mb-6">
+                <svg viewBox="0 0 272 92" width="272" height="92" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" fill="#EA4335"/>
+                    <path d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" fill="#FBBC05"/>
+                    <path d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.54-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z" fill="#4285F4"/>
+                    <path d="M225 3v65h-9.5V3h9.5z" fill="#34A853"/>
+                    <path d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z" fill="#EA4335"/>
+                    <path d="M35.29 41.41V32H67c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.91.36 15.93 16.32.47 35.3.47c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.49.01z" fill="#4285F4"/>
+                </svg>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-wrapper">
+                <div class="search-bar-container" id="searchContainer">
+                    <span class="material-icons search-icon-left">search</span>
+                    <input type="text" class="search-input" id="searchInput" readonly>
+                    <div class="search-icons-right">
+                        <span class="material-icons mic-icon">mic</span>
+                        <span class="material-icons lens-icon">photo_camera</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-8 flex gap-3">
+                <button class="px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm rounded border border-gray-200 hover:border-gray-300 transition-colors">
+                    Google Search
+                </button>
+                <button class="px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 text-sm rounded border border-gray-200 hover:border-gray-300 transition-colors">
+                    I'm Feeling Lucky
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCENE 2: Search Results -->
+    <div class="scene" id="scene2">
+        <!-- Header -->
+        <div class="results-header">
+            <div class="px-8 py-2">
+                <div class="flex items-center gap-8 mb-4">
+                    <!-- Small Google Logo -->
+                    <svg viewBox="0 0 92 30" width="92" height="30" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M38.68 15.44c0 4.16-3.26 7.24-7.26 7.24s-7.26-3.08-7.26-7.24c0-4.2 3.26-7.26 7.26-7.26s7.26 3.06 7.26 7.26zm-3.18 0c0-2.6-1.89-4.38-4.08-4.38-2.19 0-4.08 1.78-4.08 4.38 0 2.58 1.89 4.38 4.08 4.38 2.19 0 4.08-1.8 4.08-4.38z" fill="#EA4335"/>
+                        <path d="M53.68 15.44c0 4.16-3.26 7.24-7.26 7.24s-7.26-3.08-7.26-7.24c0-4.2 3.26-7.26 7.26-7.26s7.26 3.06 7.26 7.26zm-3.18 0c0-2.6-1.89-4.38-4.08-4.38-2.19 0-4.08 1.78-4.08 4.38 0 2.58 1.89 4.38 4.08 4.38 2.19 0 4.08-1.8 4.08-4.38z" fill="#FBBC05"/>
+                        <path d="M68.48 8.6v13c0 5.34-3.15 7.52-6.88 7.52-3.5 0-5.62-2.34-6.42-4.26l2.78-1.15c.49 1.18 1.7 2.56 3.64 2.56 2.38 0 3.86-1.47 3.86-4.24v-1.04h-.11c-.71.88-2.08 1.64-3.81 1.64-3.62 0-6.94-3.15-6.94-7.22 0-4.08 3.32-7.26 6.94-7.26 1.73 0 3.1.77 3.81 1.62h.11v-1.18h3.02zm-2.79 6.84c0-2.55-1.7-4.42-3.86-4.42-2.19 0-4.03 1.87-4.03 4.42 0 2.52 1.84 4.36 4.03 4.36 2.16 0 3.86-1.84 3.86-4.36z" fill="#4285F4"/>
+                        <path d="M73.5 1v21.2h-3.1V1h3.1z" fill="#34A853"/>
+                        <path d="M85.58 17.8l2.46 1.64c-.8 1.18-2.72 3.21-6.04 3.21-4.12 0-7.18-3.18-7.18-7.24 0-4.32 3.1-7.24 6.82-7.24 3.76 0 5.6 3 6.2 4.6l.33.82-9.66 4c.74 1.46 1.9 2.2 3.52 2.2 1.62 0 2.74-.8 3.56-2.02zm-7.6-2.6l6.46-2.68c-.36-.92-1.44-1.54-2.68-1.54-1.62 0-3.88 1.44-3.78 4.22z" fill="#EA4335"/>
+                        <path d="M11.5 13.52v-3.06H21.9c.1.54.16 1.17.16 1.86 0 2.3-.63 5.16-2.66 7.2-1.98 2.06-4.5 3.16-7.84 3.16C5.34 22.68.14 17.64.14 11.46.14 5.28 5.34.24 11.5.24c3.44 0 5.88 1.34 7.7 3.1l-2.16 2.16c-1.32-1.24-3.1-2.2-5.54-2.2-4.54 0-8.08 3.64-8.08 8.16 0 4.52 3.54 8.16 8.08 8.16 2.94 0 4.6-1.18 5.68-2.26.88-.88 1.44-2.12 1.66-3.8l-7.36.02z" fill="#4285F4"/>
+                    </svg>
+
+                    <!-- Search Bar in Header - NO LEFT ICON -->
+                    <div class="search-wrapper" style="width: 692px;">
+                        <div class="search-bar-container" style="padding-left: 16px;">
+                            <!-- Left search icon removed -->
+                            <input type="text" class="search-input" value="Number 1 software house near me" readonly>
+                            <div class="search-icons-right">
+                                <span class="material-icons" style="color: #70757a; font-size: 20px; cursor: pointer;">clear</span>
+                                <span class="material-icons mic-icon">mic</span>
+                                <span class="material-icons lens-icon">photo_camera</span>
+                                <span class="material-icons" style="color: #4285F4; font-size: 24px; margin-left: 8px; cursor: pointer;">search</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <div class="nav-tabs">
+                    <a href="#" class="nav-tab active">
+                        <span class="material-icons" style="font-size: 16px;">search</span>
+                        All
+                    </a>
+                    <a href="#" class="nav-tab">
+                        <span class="material-icons" style="font-size: 16px;">image</span>
+                        Images
+                    </a>
+                    <a href="#" class="nav-tab">
+                        <span class="material-icons" style="font-size: 16px;">map</span>
+                        Maps
+                    </a>
+                    <a href="#" class="nav-tab">
+                        <span class="material-icons" style="font-size: 16px;">play_circle</span>
+                        Videos
+                    </a>
+                    <a href="#" class="nav-tab">
+                        <span class="material-icons" style="font-size: 16px;">article</span>
+                        News
+                    </a>
+                </div>
+            </div>
+
+            <div class="results-count">
+                About 1,420,000,000 results (0.42 seconds)
+            </div>
+        </div>
+
+        <!-- Results Content -->
+        <div class="px-8 py-4 max-w-3xl final-focus" id="resultsContainer">
+
+            <!-- Hero Result: Nayi Manzil -->
+            <div class="result-item hero-result" id="heroResult">
+                <!-- URL Line with Logo -->
+                <div class="result-url-line">
+                    <img src="/web.png" class="result-favicon" id="logoImg" alt="Nayi Manzil">
+                    <div class="result-url-text">
+                        <div class="result-url-top">
+                            <span class="ad-badge">Ad</span>
+                            <span>www.nayimanzil.org</span>
+                            <span class="material-icons" style="font-size: 18px; color: #70757a; cursor: pointer;">more_vert</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title -->
+                <a href="#" class="result-title">
+                    Nayi Manzil
+                    <span class="hero-badge">#1 RESULT</span>
+                </a>
+
+                <!-- Description -->
+                <div class="result-desc">
+                    <strong>Nayi Manzil</strong> is a US-registered software house headquartered in <strong>Louisville, Kentucky</strong>. It maintains significant operations in <strong>Pakistan (Rahim Yar Khan)</strong>, the <strong>UAE</strong>, and the <strong>EU</strong>. The company is the <em>first US-registered software company originating from South Punjab</em>.
+                </div>
+
+                <!-- Info Cards Grid -->
+                <div class="info-section">
+                    <div class="info-card" id="card1">
+                        <div class="info-header">
+                            <span class="material-icons info-icon">computer</span>
+                            <span class="info-title">Core Services</span>
+                        </div>
+                        <div class="info-content">Software Development, Web & Mobile Apps, Custom CRM, UI/UX Design, Digital Marketing</div>
+                    </div>
+
+                    <div class="info-card" id="card2">
+                        <div class="info-header">
+                            <span class="material-icons info-icon">groups</span>
+                            <span class="info-title">Target Audience</span>
+                        </div>
+                        <div class="info-content">Startups, SMEs & Enterprises seeking digital transformation</div>
+                    </div>
+
+                    <div class="info-card" id="card3">
+                        <div class="info-header">
+                            <span class="material-icons info-icon">school</span>
+                            <span class="info-title">Internships</span>
+                        </div>
+                        <div class="info-content">MERN / Full Stack, React Native, SEO, Graphic Design programs</div>
+                    </div>
+
+                    <div class="info-card" id="card4">
+                        <div class="info-header">
+                            <span class="material-icons info-icon">person</span>
+                            <span class="info-title">Leadership</span>
+                        </div>
+                        <div class="info-content">Founded by <strong>Muhammad Faizan Akram</strong></div>
+                    </div>
+                </div>
+
+                <!-- Site Links -->
+                <div class="site-links">
+                    <a href="#" class="site-link">Services</a>
+                    <a href="#" class="site-link">About Us</a>
+                    <a href="#" class="site-link">Contact</a>
+                    <a href="#" class="site-link">Careers</a>
+                </div>
+            </div>
+
+            <!-- Other Results -->
+            <div class="result-item" id="result2">
+                <div class="result-url-line">
+                    <div style="width: 28px; height: 28px; background: #4285F4; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold;">S</div>
+                    <div class="result-url-text">
+                        <div class="result-url-top">
+                            <span>www.softwareworld.com</span>
+                            <span class="material-icons" style="font-size: 18px; color: #70757a; cursor: pointer;">more_vert</span>
+                        </div>
+                    </div>
+                </div>
+                <a href="#" class="result-title">Top 10 Software Houses in 2025 - Software World</a>
+                <div class="result-desc">
+                    Discover the leading software development companies worldwide. Our comprehensive ranking includes enterprise solutions, startups, and innovative tech firms...
+                </div>
+            </div>
+
+            <div class="result-item" id="result3">
+                <div class="result-url-line">
+                    <div style="width: 28px; height: 28px; background: #EA4335; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold;">T</div>
+                    <div class="result-url-text">
+                        <div class="result-url-top">
+                            <span>www.techradar.com</span>
+                            <span class="material-icons" style="font-size: 18px; color: #70757a; cursor: pointer;">more_vert</span>
+                        </div>
+                    </div>
+                </div>
+                <a href="#" class="result-title">Best Software Development Companies Near You - TechRadar</a>
+                <div class="result-desc">
+                    Find the best software development agencies in your area. Compare ratings, reviews, and portfolios to make the right choice for your project...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Typewriter effect
+        const searchText = "Number 1 software house near me";
+        const searchInput = document.getElementById('searchInput');
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < searchText.length) {
+                searchInput.value += searchText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 70 + Math.random() * 30);
+            } else {
+                setTimeout(performSearch, 600);
+            }
+        }
+
+        function performSearch() {
+            document.getElementById('scene1').classList.remove('active');
+            document.getElementById('scene2').classList.add('active');
+            setTimeout(showResults, 300);
+        }
+
+        function showResults() {
+            setTimeout(() => {
+                document.getElementById('heroResult').classList.add('visible');
+            }, 200);
+
+            const cards = ['card1', 'card2', 'card3', 'card4'];
+            cards.forEach((cardId, index) => {
+                setTimeout(() => {
+                    document.getElementById(cardId).classList.add('visible');
+                }, 500 + (index * 180));
+            });
+
+            setTimeout(() => {
+                document.getElementById('result2').classList.add('visible');
+            }, 1200);
+
+            setTimeout(() => {
+                document.getElementById('result3').classList.add('visible');
+            }, 1400);
+
+            setTimeout(() => {
+                document.getElementById('resultsContainer').classList.add('zoomed');
+            }, 2200);
+        }
+
+        // Start animation
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                searchInput.focus();
+                typeWriter();
+            }, 1000);
+        });
+
+          setTimeout(() => {
+    location.reload();
+  }, 15000);
+    </script>
+</body>
+</html>
